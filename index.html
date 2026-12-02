@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Онлайн-игры</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 40rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.5;
+    }
+    a { color: inherit; }
+    li { margin: 0.35rem 0; }
+    .muted { opacity: 0.72; }
+  </style>
+</head>
+<body>
+  <h1>Онлайн-игры</h1>
+  <p>Список берётся из папки <code>games</code> этого репозитория. Установка не нужна.</p>
+  <ul id="games"></ul>
+  <p id="status" class="muted">Загружаю список…</p>
+  <script>
+    const list = document.getElementById("games");
+    const status = document.getElementById("status");
+
+    fetch("https://api.github.com/repos/ansellx100-boop/online-games/contents/games?ref=main")
+      .then(function (response) {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json();
+      })
+      .then(function (items) {
+        const dirs = items.filter(function (item) { return item.type === "dir"; });
+        if (!dirs.length) {
+          status.textContent = "Пока пусто. Новая игра — папка в games с файлом index.html.";
+          return;
+        }
+        status.textContent = "";
+        dirs.forEach(function (dir) {
+          const item = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = "games/" + encodeURIComponent(dir.name) + "/";
+          link.textContent = dir.name;
+          item.appendChild(link);
+          list.appendChild(item);
+        });
+      })
+      .catch(function () {
+        status.textContent = "Список сейчас не открылся. Сами игры лежат в папке games.";
+      });
+  </script>
+</body>
+</html>
